@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✨ My Bullet Journal</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --paper: #faf8f3;
+            --paper-dark: #f5f0e6;
+            --ink: #4a4a4a;
+            --ink-light: #7a7a7a;
+            --accent-rose: #d4a5a5;
+            --accent-sage: #a5c4a5;
+            --accent-sky: #a5b8d4;
+            --accent-lavender: #c4a5d4;
+            --accent-peach: #d4bba5;
+            --accent-mint: #a5d4c4;
+        }
+        
+        * {
+            font-family: 'Patrick Hand', cursive;
+        }
+        
+        .font-title {
+            font-family: 'Caveat', cursive;
+        }
+        
+        .paper-bg {
+            background-color: var(--paper);
+            background-image: 
+                linear-gradient(var(--paper-dark) 1px, transparent 1px);
+            background-size: 100% 28px;
+        }
+        
+        .paper-card {
+            background-color: var(--paper);
+            border: 1px solid #e0d8c8;
+            box-shadow: 2px 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .sidebar-bg {
+            background: linear-gradient(135deg, #f5f0e6 0%, #ebe5d8 100%);
+        }
+        
+        .btn-soft {
+            background-color: #e8e2d6;
+            color: var(--ink);
+            transition: all 0.2s;
+        }
+        
+        .btn-soft:hover {
+            background-color: #ddd6c6;
+        }
+        
+        .btn-accent {
+            background-color: var(--accent-sage);
+            color: #fff;
+        }
+        
+        .btn-accent:hover {
+            background-color: #8fb08f;
+        }
+        
+        .habit-check {
+            width: 28px;
+            height: 28px;
+            border: 2px dashed #ccc;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .habit-check.checked {
+            background-color: var(--accent-sage);
+            border-style: solid;
+            border-color: var(--accent-sage);
+            color: white;
+        }
+        
+        .mood-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid #e0d8c8;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 20px;
+            background: var(--paper);
+        }
+        
+        .mood-btn:hover, .mood-btn.selected {
+            transform: scale(1.15);
+            border-color: var(--accent-peach);
+        }
+        
+        .calendar-day {
+            width: 100%;
+            aspect-ratio: 1;
+            max-width: 36px;
+            max-height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            cursor: pointer;
+            position: relative;
+            margin: 0 auto;
+            font-size: 14px;
+        }
+        
+        .calendar-day:hover {
+            background-color: var(--accent-sky);
+            color: white;
+        }
+        
+        .calendar-day.today {
+            background-color: var(--accent-rose);
+            color: white;
+        }
+        
+        .calendar-day.has-entry::after {
+            content: '';
+            position: absolute;
+            bottom: 2px;
+            width: 4px;
+            height: 4px;
+            background-color: var(--accent-sage);
+            border-radius: 50%;
+        }
+        
+        .nav-item {
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 4px;
+        }
+        
+        .nav-item:hover, .nav-item.active {
+            background-color: rgba(212, 165, 165, 0.3);
+        }
+        
+        .bullet-task::before { content: '•'; margin-right: 8px; font-weight: bold; }
+        .bullet-event::before { content: '○'; margin-right: 8px; }
+        .bullet-note::before { content: '—'; margin-right: 8px; }
+        
+        .entry-complete { text-decoration: line-through; opacity: 0.6; }
+        .entry-migrate { color: var(--accent-sky); }
+        .entry-priority { color: var(--accent-rose); font-weight: 600; }
+        
+        .collection-card {
+            background: linear-gradient(135deg, var(--paper) 0%, var(--paper-dark) 100%);
+            border: 1px solid #e0d8c8;
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .collection-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        
+        input, textarea {
+            background-color: transparent;
+            border: none;
+            border-bottom: 1px dashed #ccc;
+            outline: none;
+            font-family: 'Patrick Hand', cursive;
+            font-size: 18px;
+        }
+        
+        input:focus, textarea:focus {
+            border-bottom-color: var(--accent-sage);
+        }
+        
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--paper-dark);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #d0c8b8;
+            border-radius: 4px;
+        }
+        
+        /* Mobile Sidebar */
+        .sidebar {
+            transition: transform 0.3s ease-in-out;
+        }
+        
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.3);
+            z-index: 40;
+        }
+        
+        .sidebar-overlay.active {
+            display: block;
+        }
+        
+        /* Mobile Header */
+        .mobile-header {
+            display: none;
+        }
+        
+        /* Mobile styles */
+        @media (max-width: 768px) {
+            .mobile-header {
+                display: flex;
+                position: sticky;
+                top: 0;
+                z-index: 30;
+                background: var(--paper);
+                border-bottom: 1px solid #e0d8c8;
+            }
+            
+            .sidebar {
+                position: fixed;
+                left: 0;
+                top: 0;
+                bottom: 0;
+                z-index: 50;
+                transform: translateX(-100%);
+                width: 280px;
+                max-width: 85vw;
+            }
+            
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                padding: 1rem !important;
+            }
+            
+            .mood-btn {
+                width: 36px;
+                height: 36px;
+                font-size: 18px;
+            }
+            
+            .habit-check {
+                width: 24px;
+                height: 24px;
+                font-size: 12px;
+            }
+            
+            .calendar-day {
+                font-size: 12px;
+            }
+            
+            /* Entry actions always visible on mobile */
+            .entry-actions {
+                opacity: 1 !important;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .mood-btn {
+                width: 32px;
+                height: 32px;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body class="paper-bg min-h-screen text-gray-700">
+    <!-- Mobile Header -->
+    <div class="mobile-header p-3 items-center justify-between">
+        <button onclick="toggleSidebar()" class="btn-soft p-2 rounded-lg" id="menuBtn">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+        </button>
+        <h1 class="font-title text-2xl">✨ Bullet Journal</h1>
+        <div class="w-10"></div>
+    </div>
+    
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+    
+    <div class="flex h-screen md:h-screen">
+        <!-- Sidebar -->
+        <div class="sidebar sidebar-bg w-72 p-4 flex flex-col border-r border-amber-200/50 overflow-y-auto h-full" id="sidebar">
+            <!-- Close button for mobile -->
+            <div class="flex justify-between items-center mb-4 md:hidden">
+                <h1 class="font-title text-2xl text-gray-700">✨ Bullet Journal</h1>
+                <button onclick="toggleSidebar()" class="btn-soft p-2 rounded-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            
+            <h1 class="font-title text-4xl text-center mb-6 text-gray-700 hidden md:block">✨ Bullet Journal</h1>
+            
+            <!-- Navigation -->
+            <nav class="mb-6">
+                <div class="nav-item active" data-page="daily" onclick="showPage('daily')">
+                    📝 Daily Log
+                </div>
+                <div class="nav-item" data-page="calendar" onclick="showPage('calendar')">
+                    📅 Monthly Calendar
+                </div>
+                <div class="nav-item" data-page="future" onclick="showPage('future')">
+                    🔮 Future Log
+                </div>
+                <div class="nav-item" data-page="habits" onclick="showPage('habits')">
+                    ✓ Habit Tracker
+                </div>
+                <div class="nav-item" data-page="collections" onclick="showPage('collections')">
+                    📚 Collections
+                </div>
+                <div class="nav-item" data-page="index" onclick="showPage('index')">
+                    📋 Index
+                </div>
+            </nav>
+            
+            <!-- Key Legend -->
+            <div class="paper-card rounded-lg p-4 mb-4">
+                <h3 class="font-title text-xl mb-3">🔑 Key Legend</h3>
+                <div class="text-sm space-y-1">
+                    <div><span class="font-bold">•</span> Task</div>
+                    <div><span>○</span> Event</div>
+                    <div><span>—</span> Note</div>
+                    <div class="border-t border-dashed border-gray-300 my-2 pt-2">
+                        <div><span class="line-through opacity-60">×</span> Complete</div>
+                        <div><span class="text-blue-400">→</span> Migrate</div>
+                        <div><span class="text-rose-400">★</span> Priority</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Notes -->
+            <div class="paper-card rounded-lg p-4 mb-4">
+                <h3 class="font-title text-xl mb-3">📌 Quick Notes</h3>
+                <textarea id="quickNotes" class="w-full h-24 resize-none text-sm" placeholder="Jot down quick thoughts..." onchange="saveQuickNotes()"></textarea>
+            </div>
+            
+            <!-- Gratitude -->
+            <div class="paper-card rounded-lg p-4">
+                <h3 class="font-title text-xl mb-3">🙏 Today's Gratitude</h3>
+                <div class="space-y-2">
+                    <input type="text" id="gratitude1" class="w-full text-sm" placeholder="1. I'm grateful for..." onchange="saveGratitude()">
+                    <input type="text" id="gratitude2" class="w-full text-sm" placeholder="2. I'm grateful for..." onchange="saveGratitude()">
+                    <input type="text" id="gratitude3" class="w-full text-sm" placeholder="3. I'm grateful for..." onchange="saveGratitude()">
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="flex-1 overflow-y-auto p-4 md:p-8 main-content">
+            <!-- Daily Log Page -->
+            <div id="page-daily" class="page">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-2">
+                    <h2 class="font-title text-3xl sm:text-5xl">📝 Daily Log</h2>
+                    <div class="text-lg sm:text-2xl font-title" id="currentDate"></div>
+                </div>
+                
+                <!-- Mood Tracker -->
+                <div class="paper-card rounded-lg p-4 mb-6">
+                    <h3 class="font-title text-xl mb-3">How are you feeling today?</h3>
+                    <div class="flex flex-wrap gap-2 sm:gap-3" id="moodTracker">
+                        <button class="mood-btn" onclick="setMood('😊')">😊</button>
+                        <button class="mood-btn" onclick="setMood('😌')">😌</button>
+                        <button class="mood-btn" onclick="setMood('😐')">😐</button>
+                        <button class="mood-btn" onclick="setMood('😔')">😔</button>
+                        <button class="mood-btn" onclick="setMood('😤')">😤</button>
+                        <button class="mood-btn" onclick="setMood('🥰')">🥰</button>
+                        <button class="mood-btn" onclick="setMood('😴')">😴</button>
+                    </div>
+                </div>
+                
+                <!-- Add Entry -->
+                <div class="paper-card rounded-lg p-4 mb-6">
+                    <div class="flex flex-col sm:flex-row gap-3 mb-3">
+                        <select id="entryType" class="btn-soft px-4 py-2 rounded-lg">
+                            <option value="task">• Task</option>
+                            <option value="event">○ Event</option>
+                            <option value="note">— Note</option>
+                        </select>
+                        <input type="text" id="entryText" class="flex-1 px-2 py-1" placeholder="Write something..." onkeypress="if(event.key==='Enter')addEntry()">
+                        <button onclick="addEntry()" class="btn-accent px-6 py-2 rounded-lg">Add</button>
+                    </div>
+                </div>
+                
+                <!-- Entries List -->
+                <div class="paper-card rounded-lg p-4">
+                    <h3 class="font-title text-xl mb-4">Today's Entries</h3>
+                    <div id="entriesList" class="space-y-2"></div>
+                </div>
+            </div>
+            
+            <!-- Calendar Page -->
+            <div id="page-calendar" class="page hidden">
+                <h2 class="font-title text-3xl sm:text-5xl mb-6">📅 Monthly Calendar</h2>
+                
+                <!-- Stats -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
+                    <div class="paper-card rounded-lg p-3 sm:p-4 text-center">
+                        <div class="font-title text-2xl sm:text-3xl text-rose-400" id="statTasks">0</div>
+                        <div class="text-xs sm:text-sm text-gray-500">Tasks Done</div>
+                    </div>
+                    <div class="paper-card rounded-lg p-3 sm:p-4 text-center">
+                        <div class="font-title text-2xl sm:text-3xl text-sky-400" id="statEntries">0</div>
+                        <div class="text-xs sm:text-sm text-gray-500">Total Entries</div>
+                    </div>
+                    <div class="paper-card rounded-lg p-3 sm:p-4 text-center">
+                        <div class="font-title text-2xl sm:text-3xl text-green-400" id="statHabits">0</div>
+                        <div class="text-xs sm:text-sm text-gray-500">Habits Tracked</div>
+                    </div>
+                    <div class="paper-card rounded-lg p-3 sm:p-4 text-center">
+                        <div class="font-title text-2xl sm:text-3xl text-amber-400" id="statStreak">0</div>
+                        <div class="text-xs sm:text-sm text-gray-500">Day Streak 🔥</div>
+                    </div>
+                </div>
+                
+                <!-- Calendar -->
+                <div class="paper-card rounded-lg p-4 sm:p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <button onclick="changeMonth(-1)" class="btn-soft px-3 sm:px-4 py-2 rounded-lg text-sm sm:text-base">←</button>
+                        <h3 class="font-title text-xl sm:text-3xl" id="calendarMonth"></h3>
+                        <button onclick="changeMonth(1)" class="btn-soft px-3 sm:px-4 py-2 rounded-lg text-sm sm:text-base">→</button>
+                    </div>
+                    <div class="grid grid-cols-7 gap-1 sm:gap-2 text-center mb-2">
+                        <div class="text-gray-400 text-xs sm:text-sm">S</div>
+                        <div class="text-gray-400 text-xs sm:text-sm">M</div>
+                        <div class="text-gray-400 text-xs sm:text-sm">T</div>
+                        <div class="text-gray-400 text-xs sm:text-sm">W</div>
+                        <div class="text-gray-400 text-xs sm:text-sm">T</div>
+                        <div class="text-gray-400 text-xs sm:text-sm">F</div>
+                        <div class="text-gray-400 text-xs sm:text-sm">S</div>
+                    </div>
+                    <div id="calendarGrid" class="grid grid-cols-7 gap-1 sm:gap-2"></div>
+                </div>
+            </div>
+            
+            <!-- Future Log Page -->
+            <div id="page-future" class="page hidden">
+                <h2 class="font-title text-3xl sm:text-5xl mb-6">🔮 Future Log</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6" id="futureLogGrid"></div>
+            </div>
+            
+            <!-- Habits Page -->
+            <div id="page-habits" class="page hidden">
+                <h2 class="font-title text-3xl sm:text-5xl mb-6">✓ Habit Tracker</h2>
+                
+                <!-- Add Habit -->
+                <div class="paper-card rounded-lg p-4 mb-6 flex flex-col sm:flex-row gap-3">
+                    <input type="text" id="newHabit" class="flex-1 px-2 py-1" placeholder="Add a new habit..." onkeypress="if(event.key==='Enter')addHabit()">
+                    <button onclick="addHabit()" class="btn-accent px-6 py-2 rounded-lg">Add Habit</button>
+                </div>
+                
+                <!-- Habits Grid -->
+                <div class="paper-card rounded-lg p-4 sm:p-6 overflow-x-auto">
+                    <div class="min-w-[500px]">
+                        <div class="flex items-center gap-2 sm:gap-4 mb-4 pb-2 border-b border-dashed border-gray-300">
+                            <div class="w-24 sm:w-40 font-title text-lg sm:text-xl shrink-0">Habit</div>
+                            <div class="flex-1 grid grid-cols-7 gap-1 sm:gap-2 text-center text-xs sm:text-sm text-gray-500">
+                                <div>M</div>
+                                <div>T</div>
+                                <div>W</div>
+                                <div>T</div>
+                                <div>F</div>
+                                <div>S</div>
+                                <div>S</div>
+                            </div>
+                            <div class="w-16 sm:w-20 shrink-0"></div>
+                        </div>
+                        <div id="habitsGrid" class="space-y-3"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Collections Page -->
+            <div id="page-collections" class="page hidden">
+                <h2 class="font-title text-3xl sm:text-5xl mb-6">📚 Collections</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                    <div class="collection-card" onclick="openCollection('books')">
+                        <div class="text-3xl sm:text-4xl mb-2">📖</div>
+                        <h3 class="font-title text-xl sm:text-2xl">Books to Read</h3>
+                        <p class="text-gray-500 text-sm">Track your reading list</p>
+                    </div>
+                    <div class="collection-card" onclick="openCollection('movies')">
+                        <div class="text-3xl sm:text-4xl mb-2">🎬</div>
+                        <h3 class="font-title text-xl sm:text-2xl">Movies to Watch</h3>
+                        <p class="text-gray-500 text-sm">Your watchlist</p>
+                    </div>
+                    <div class="collection-card" onclick="openCollection('goals')">
+                        <div class="text-3xl sm:text-4xl mb-2">🎯</div>
+                        <h3 class="font-title text-xl sm:text-2xl">Goals</h3>
+                        <p class="text-gray-500 text-sm">Track your ambitions</p>
+                    </div>
+                    <div class="collection-card" onclick="openCollection('ideas')">
+                        <div class="text-3xl sm:text-4xl mb-2">💡</div>
+                        <h3 class="font-title text-xl sm:text-2xl">Ideas</h3>
+                        <p class="text-gray-500 text-sm">Capture your thoughts</p>
+                    </div>
+                </div>
+                
+                <!-- Collection Detail Modal -->
+                <div id="collectionModal" class="hidden mt-6 paper-card rounded-lg p-4 sm:p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-title text-2xl sm:text-3xl" id="collectionTitle"></h3>
+                        <button onclick="closeCollection()" class="btn-soft px-4 py-2 rounded-lg text-sm">Close</button>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-3 mb-4">
+                        <input type="text" id="collectionItem" class="flex-1 px-2 py-1" placeholder="Add item..." onkeypress="if(event.key==='Enter')addCollectionItem()">
+                        <button onclick="addCollectionItem()" class="btn-accent px-6 py-2 rounded-lg">Add</button>
+                    </div>
+                    <div id="collectionItems" class="space-y-2"></div>
+                </div>
+            </div>
+            
+            <!-- Index Page -->
+            <div id="page-index" class="page hidden">
+                <h2 class="font-title text-3xl sm:text-5xl mb-6">📋 Index</h2>
+                <div class="paper-card rounded-lg p-4 sm:p-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <h3 class="font-title text-xl sm:text-2xl mb-4 border-b border-dashed border-gray-300 pb-2">Quick Navigation</h3>
+                            <div class="space-y-2 sm:space-y-3">
+                                <div class="flex justify-between items-center p-2 hover:bg-gray-100 rounded cursor-pointer" onclick="showPage('daily')">
+                                    <span class="text-sm sm:text-base">📝 Daily Log</span>
+                                    <span class="text-gray-400">→</span>
+                                </div>
+                                <div class="flex justify-between items-center p-2 hover:bg-gray-100 rounded cursor-pointer" onclick="showPage('calendar')">
+                                    <span class="text-sm sm:text-base">📅 Monthly Calendar</span>
+                                    <span class="text-gray-400">→</span>
+                                </div>
+                                <div class="flex justify-between items-center p-2 hover:bg-gray-100 rounded cursor-pointer" onclick="showPage('future')">
+                                    <span class="text-sm sm:text-base">🔮 Future Log</span>
+                                    <span class="text-gray-400">→</span>
+                                </div>
+                                <div class="flex justify-between items-center p-2 hover:bg-gray-100 rounded cursor-pointer" onclick="showPage('habits')">
+                                    <span class="text-sm sm:text-base">✓ Habit Tracker</span>
+                                    <span class="text-gray-400">→</span>
+                                </div>
+                                <div class="flex justify-between items-center p-2 hover:bg-gray-100 rounded cursor-pointer" onclick="showPage('collections')">
+                                    <span class="text-sm sm:text-base">📚 Collections</span>
+                                    <span class="text-gray-400">→</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="font-title text-xl sm:text-2xl mb-4 border-b border-dashed border-gray-300 pb-2">Page References</h3>
+                            <div id="pageReferences" class="space-y-2 text-sm"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data storage
+        let data = {
+            entries: {},
+            habits: [],
+            habitChecks: {},
+            collections: { books: [], movies: [], goals: [], ideas: [] },
+            futureLog: {},
+            quickNotes: '',
+            gratitude: { g1: '', g2: '', g3: '' },
+            mood: {},
+            streak: 0
+        };
+        
+        let currentMonth = new Date();
+        let currentCollection = '';
+        
+        // Mobile sidebar toggle
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('active');
+        }
+        
+        // Close sidebar when clicking nav item on mobile
+        function closeSidebarOnMobile() {
+            if (window.innerWidth < 768) {
+                const sidebar = document.getElementById('sidebar');
+                const overlay = document.getElementById('sidebarOverlay');
+                sidebar.classList.remove('open');
+                overlay.classList.remove('active');
+            }
+        }
+        
+        // Load data from localStorage
+        function loadData() {
+            const saved = localStorage.getItem('bulletJournal');
+            if (saved) {
+                data = { ...data, ...JSON.parse(saved) };
+            }
+            document.getElementById('quickNotes').value = data.quickNotes || '';
+            document.getElementById('gratitude1').value = data.gratitude?.g1 || '';
+            document.getElementById('gratitude2').value = data.gratitude?.g2 || '';
+            document.getElementById('gratitude3').value = data.gratitude?.g3 || '';
+        }
+        
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('bulletJournal', JSON.stringify(data));
+            updateStats();
+        }
+        
+        // Page navigation
+        function showPage(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`page-${page}`).classList.remove('hidden');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.querySelector(`.nav-item[data-page="${page}"]`).classList.add('active');
+            
+            if (page === 'calendar') renderCalendar();
+            if (page === 'habits') renderHabits();
+            if (page === 'future') renderFutureLog();
+            if (page === 'index') renderIndex();
+            
+            closeSidebarOnMobile();
+        }
+        
+        // Daily Log
+        function addEntry() {
+            const type = document.getElementById('entryType').value;
+            const text = document.getElementById('entryText').value.trim();
+            if (!text) return;
+            
+            const today = new Date().toISOString().split('T')[0];
+            if (!data.entries[today]) data.entries[today] = [];
+            
+            data.entries[today].push({
+                id: Date.now(),
+                type,
+                text,
+                status: 'active'
+            });
+            
+            document.getElementById('entryText').value = '';
+            renderEntries();
+            saveData();
+        }
+        
+        function renderEntries() {
+            const today = new Date().toISOString().split('T')[0];
+            const entries = data.entries[today] || [];
+            const container = document.getElementById('entriesList');
+            
+            if (entries.length === 0) {
+                container.innerHTML = '<div class="text-gray-400 text-center py-4">No entries yet. Start journaling!</div>';
+                return;
+            }
+            
+            container.innerHTML = entries.map(entry => `
+                <div class="flex flex-col sm:flex-row sm:items-center gap-2 p-2 hover:bg-gray-50 rounded ${entry.status === 'complete' ? 'entry-complete' : ''} ${entry.status === 'migrate' ? 'entry-migrate' : ''} ${entry.status === 'priority' ? 'entry-priority' : ''}">
+                    <span class="bullet-${entry.type} flex-1">${entry.text}</span>
+                    <div class="flex gap-1 entry-actions shrink-0">
+                        <button onclick="updateEntryStatus(${entry.id}, 'complete')" class="px-2 py-1 text-xs btn-soft rounded" title="Complete">✓</button>
+                        <button onclick="updateEntryStatus(${entry.id}, 'migrate')" class="px-2 py-1 text-xs btn-soft rounded" title="Migrate">→</button>
+                        <button onclick="updateEntryStatus(${entry.id}, 'priority')" class="px-2 py-1 text-xs btn-soft rounded" title="Priority">★</button>
+                        <button onclick="deleteEntry(${entry.id})" class="px-2 py-1 text-xs btn-soft rounded text-red-400" title="Delete">×</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function updateEntryStatus(id, status) {
+            const today = new Date().toISOString().split('T')[0];
+            const entry = data.entries[today]?.find(e => e.id === id);
+            if (entry) {
+                entry.status = entry.status === status ? 'active' : status;
+                renderEntries();
+                saveData();
+            }
+        }
+        
+        function deleteEntry(id) {
+            const today = new Date().toISOString().split('T')[0];
+            data.entries[today] = data.entries[today]?.filter(e => e.id !== id) || [];
+            renderEntries();
+            saveData();
+        }
+        
+        // Mood Tracker
+        function setMood(mood) {
+            const today = new Date().toISOString().split('T')[0];
+            data.mood[today] = mood;
+            document.querySelectorAll('.mood-btn').forEach(btn => {
+                btn.classList.toggle('selected', btn.textContent === mood);
+            });
+            saveData();
+        }
+        
+        function loadTodayMood() {
+            const today = new Date().toISOString().split('T')[0];
+            const mood = data.mood[today];
+            if (mood) {
+                document.querySelectorAll('.mood-btn').forEach(btn => {
+                    btn.classList.toggle('selected', btn.textContent === mood);
+                });
+            }
+        }
+        
+        // Calendar
+        function renderCalendar() {
+            const year = currentMonth.getFullYear();
+            const month = currentMonth.getMonth();
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const today = new Date();
+            
+            document.getElementById('calendarMonth').textContent = 
+                currentMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+            
+            let html = '';
+            for (let i = 0; i < firstDay; i++) {
+                html += '<div></div>';
+            }
+            
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const isToday = today.getDate() === day && today.getMonth() === month && today.getFullYear() === year;
+                const hasEntry = data.entries[dateStr]?.length > 0;
+                
+                html += `<div class="calendar-day ${isToday ? 'today' : ''} ${hasEntry ? 'has-entry' : ''}" onclick="viewDate('${dateStr}')">${day}</div>`;
+            }
+            
+            document.getElementById('calendarGrid').innerHTML = html;
+        }
+        
+        function changeMonth(delta) {
+            currentMonth.setMonth(currentMonth.getMonth() + delta);
+            renderCalendar();
+        }
+        
+        function viewDate(dateStr) {
+            const entries = data.entries[dateStr] || [];
+            const message = entries.length > 0 
+                ? entries.map(e => `${e.type === 'task' ? '•' : e.type === 'event' ? '○' : '—'} ${e.text}`).join('\n')
+                : 'No entries';
+            alert(`📅 ${dateStr}\n\n${message}`);
+        }
+        
+        // Future Log
+        function renderFutureLog() {
+            const container = document.getElementById('futureLogGrid');
+            const months = [];
+            const now = new Date();
+            
+            for (let i = 0; i < 6; i++) {
+                const date = new Date(now.getFullYear(), now.getMonth() + i, 1);
+                const key = `${date.getFullYear()}-${date.getMonth()}`;
+                months.push({ date, key });
+            }
+            
+            container.innerHTML = months.map(m => `
+                <div class="paper-card rounded-lg p-4">
+                    <h3 class="font-title text-xl sm:text-2xl mb-3 border-b border-dashed border-gray-300 pb-2">
+                        ${m.date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+                    </h3>
+                    <div class="mb-3 flex gap-2">
+                        <input type="text" id="future-${m.key}" class="flex-1 px-2 text-sm" placeholder="Add event..." onkeypress="if(event.key==='Enter')addFutureEvent('${m.key}')">
+                        <button onclick="addFutureEvent('${m.key}')" class="btn-soft px-3 py-1 rounded text-sm">+</button>
+                    </div>
+                    <div class="space-y-1 text-sm" id="future-list-${m.key}">
+                        ${(data.futureLog[m.key] || []).map((e, i) => `
+                            <div class="flex items-center gap-2 p-1 hover:bg-gray-50 rounded">
+                                <span class="bullet-event flex-1">${e}</span>
+                                <button onclick="deleteFutureEvent('${m.key}', ${i})" class="text-red-400 shrink-0">×</button>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function addFutureEvent(key) {
+            const input = document.getElementById(`future-${key}`);
+            const text = input.value.trim();
+            if (!text) return;
+            
+            if (!data.futureLog[key]) data.futureLog[key] = [];
+            data.futureLog[key].push(text);
+            input.value = '';
+            renderFutureLog();
+            saveData();
+        }
+        
+        function deleteFutureEvent(key, index) {
+            data.futureLog[key].splice(index, 1);
+            renderFutureLog();
+            saveData();
+        }
+        
+        // Habits
+        function addHabit() {
+            const input = document.getElementById('newHabit');
+            const text = input.value.trim();
+            if (!text) return;
+            
+            data.habits.push({ id: Date.now(), name: text });
+            input.value = '';
+            renderHabits();
+            saveData();
+        }
+        
+        function renderHabits() {
+            const container = document.getElementById('habitsGrid');
+            const weekStart = getWeekStart();
+            
+            if (data.habits.length === 0) {
+                container.innerHTML = '<div class="text-gray-400 text-center py-4">No habits yet. Add one above!</div>';
+                return;
+            }
+            
+            container.innerHTML = data.habits.map(habit => `
+                <div class="flex items-center gap-2 sm:gap-4">
+                    <div class="w-24 sm:w-40 truncate text-sm sm:text-base shrink-0">${habit.name}</div>
+                    <div class="flex-1 grid grid-cols-7 gap-1 sm:gap-2">
+                        ${[0,1,2,3,4,5,6].map(day => {
+                            const dateKey = new Date(weekStart.getTime() + day * 86400000).toISOString().split('T')[0];
+                            const checkKey = `${habit.id}-${dateKey}`;
+                            const checked = data.habitChecks[checkKey];
+                            return `<div class="flex justify-center">
+                                <div class="habit-check ${checked ? 'checked' : ''}" onclick="toggleHabit('${checkKey}')">
+                                    ${checked ? '✓' : ''}
+                                </div>
+                            </div>`;
+                        }).join('')}
+                    </div>
+                    <button onclick="deleteHabit(${habit.id})" class="btn-soft px-2 sm:px-3 py-1 rounded text-xs sm:text-sm text-red-400 shrink-0">Del</button>
+                </div>
+            `).join('');
+        }
+        
+        function getWeekStart() {
+            const now = new Date();
+            const day = now.getDay();
+            const diff = now.getDate() - day + (day === 0 ? -6 : 1);
+            return new Date(now.setDate(diff));
+        }
+        
+        function toggleHabit(key) {
+            data.habitChecks[key] = !data.habitChecks[key];
+            renderHabits();
+            saveData();
+        }
+        
+        function deleteHabit(id) {
+            data.habits = data.habits.filter(h => h.id !== id);
+            renderHabits();
+            saveData();
+        }
+        
+        // Collections
+        function openCollection(type) {
+            currentCollection = type;
+            const titles = { books: '📖 Books to Read', movies: '🎬 Movies to Watch', goals: '🎯 Goals', ideas: '💡 Ideas' };
+            document.getElementById('collectionTitle').textContent = titles[type];
+            document.getElementById('collectionModal').classList.remove('hidden');
+            renderCollectionItems();
+        }
+        
+        function closeCollection() {
+            document.getElementById('collectionModal').classList.add('hidden');
+            currentCollection = '';
+        }
+        
+        function addCollectionItem() {
+            const input = document.getElementById('collectionItem');
+            const text = input.value.trim();
+            if (!text || !currentCollection) return;
+            
+            data.collections[currentCollection].push({ id: Date.now(), text, done: false });
+            input.value = '';
+            renderCollectionItems();
+            saveData();
+        }
+        
+        function renderCollectionItems() {
+            const items = data.collections[currentCollection] || [];
+            const container = document.getElementById('collectionItems');
+            
+            if (items.length === 0) {
+                container.innerHTML = '<div class="text-gray-400 text-center py-4">No items yet.</div>';
+                return;
+            }
+            
+            container.innerHTML = items.map(item => `
+                <div class="flex items-center gap-3 p-2 hover:bg-gray-50 rounded ${item.done ? 'line-through opacity-60' : ''}">
+                    <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleCollectionItem(${item.id})" class="w-5 h-5 shrink-0">
+                    <span class="flex-1 text-sm sm:text-base">${item.text}</span>
+                    <button onclick="deleteCollectionItem(${item.id})" class="text-red-400 shrink-0">×</button>
+                </div>
+            `).join('');
+        }
+        
+        function toggleCollectionItem(id) {
+            const item = data.collections[currentCollection].find(i => i.id === id);
+            if (item) item.done = !item.done;
+            renderCollectionItems();
+            saveData();
+        }
+        
+        function deleteCollectionItem(id) {
+            data.collections[currentCollection] = data.collections[currentCollection].filter(i => i.id !== id);
+            renderCollectionItems();
+            saveData();
+        }
+        
+        // Index
+        function renderIndex() {
+            const refs = [];
+            const entryDates = Object.keys(data.entries).filter(d => data.entries[d].length > 0);
+            entryDates.slice(-10).forEach(date => {
+                refs.push(`<div class="flex justify-between"><span>Daily Log - ${date}</span><span class="text-gray-400">${data.entries[date].length} entries</span></div>`);
+            });
+            
+            if (data.habits.length > 0) {
+                refs.push(`<div class="flex justify-between"><span>Habits Tracked</span><span class="text-gray-400">${data.habits.length} habits</span></div>`);
+            }
+            
+            Object.keys(data.collections).forEach(col => {
+                if (data.collections[col].length > 0) {
+                    refs.push(`<div class="flex justify-between"><span>Collection: ${col}</span><span class="text-gray-400">${data.collections[col].length} items</span></div>`);
+                }
+            });
+            
+            document.getElementById('pageReferences').innerHTML = refs.join('') || '<div class="text-gray-400">No references yet. Start journaling!</div>';
+        }
+        
+        // Quick Notes & Gratitude
+        function saveQuickNotes() {
+            data.quickNotes = document.getElementById('quickNotes').value;
+            saveData();
+        }
+        
+        function saveGratitude() {
+            data.gratitude = {
+                g1: document.getElementById('gratitude1').value,
+                g2: document.getElementById('gratitude2').value,
+                g3: document.getElementById('gratitude3').value
+            };
+            saveData();
+        }
+        
+        // Stats
+        function updateStats() {
+            const allEntries = Object.values(data.entries).flat();
+            const completedTasks = allEntries.filter(e => e.status === 'complete').length;
+            const totalEntries = allEntries.length;
+            const habitsTracked = data.habits.length;
+            
+            // Calculate streak
+            let streak = 0;
+            const today = new Date();
+            for (let i = 0; i < 365; i++) {
+                const date = new Date(today.getTime() - i * 86400000).toISOString().split('T')[0];
+                if (data.entries[date]?.length > 0) streak++;
+                else if (i > 0) break;
+            }
+            
+            document.getElementById('statTasks').textContent = completedTasks;
+            document.getElementById('statEntries').textContent = totalEntries;
+            document.getElementById('statHabits').textContent = habitsTracked;
+            document.getElementById('statStreak').textContent = streak;
+        }
+        
+        // Initialize
+        function init() {
+            loadData();
+            
+            const today = new Date();
+            const dateOptions = window.innerWidth < 640 
+                ? { month: 'short', day: 'numeric', year: 'numeric' }
+                : { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').textContent = today.toLocaleDateString('en-US', dateOptions);
+            
+            renderEntries();
+            loadTodayMood();
+            updateStats();
+        }
+        
+        // Handle resize
+        window.addEventListener('resize', () => {
+            if (window.innerWidth >= 768) {
+                document.getElementById('sidebar').classList.remove('open');
+                document.getElementById('sidebarOverlay').classList.remove('active');
+            }
+        });
+        
+        init();
+    </script>
+</body>
+</html>
